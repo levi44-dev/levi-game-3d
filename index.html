@@ -1049,9 +1049,11 @@ function updateCamera(dt){
   var fx=Math.sin(cam.yaw)*cp, fy=sp2, fz=Math.cos(cam.yaw)*cp;
   var dx=cam.tx-fx*cam.dist, dy=cam.ty-fy*cam.dist, dz=cam.tz-fz*cam.dist;
   if(dy<0.7)dy=0.7;
+  if(dy<P.y+1.15)dy=P.y+1.15;
   cam.px=damp(cam.px,dx,11,dt);
   cam.py=damp(cam.py,dy,11,dt);
   cam.pz=damp(cam.pz,dz,11,dt);
+  if(cam.py<P.y+0.75)cam.py=P.y+0.75;
 
   // pull the camera in if the world is between it and the player
   var ax=cam.tx,ay=cam.ty,az=cam.tz;
