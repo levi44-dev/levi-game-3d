@@ -353,7 +353,7 @@ function bindMesh(m){
   gl.enableVertexAttribArray(A.aCol);gl.vertexAttribPointer(A.aCol,3,gl.FLOAT,false,40,24);
   gl.enableVertexAttribArray(A.aSw);gl.vertexAttribPointer(A.aSw,1,gl.FLOAT,false,40,36);
 }
-var I3=m4(); // identity normal matrix
+var I3=new Float32Array([1,0,0,0,1,0,0,0,1]); // identity normal matrix (mat3)
 var MODEL=m4(),TMP=m4(),VP=m4(),PROJ=m4(),VIEW=m4();
 var W1=new Float32Array([1,1,1]);
 function drawMesh(m,model,tint,emis){
@@ -1355,7 +1355,7 @@ function loop(now){
     if(state.fps<42&&state.scale>0.62){state.scale=Math.max(0.62,state.scale-0.12);resize();}
     else if(state.fps>57&&state.scale<1){state.scale=Math.min(1,state.scale+0.06);resize();}
   }
-  if(DBG)elDbg.textContent=state.fps+'fps  '+state.scale.toFixed(2)+'  '+world.colliders.length+'box';
+  if(DBG)elDbg.textContent=state.fps+'fps  sc'+state.scale.toFixed(2)+'  w'+(mWorld?mWorld.count:0)+' g'+(mGrass?mGrass.count:0)+' s'+(mSky?mSky.count:0)+'  err'+gl.getError()+'  cam'+cam.px.toFixed(1)+','+cam.py.toFixed(1)+','+cam.pz.toFixed(1);
 }
 
 // ---------------- resize ----------------
