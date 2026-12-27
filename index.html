@@ -244,8 +244,8 @@ var VS=
 "  float rim=max(dot(n,normalize(vec3(-0.7,0.15,-0.7))),0.0);"+
 "  float sk=0.5+0.5*n.y;"+
 "  vec3 base=aCol*uTint;"+
-"  vec3 amb=mix(vec3(0.13,0.13,0.17),vec3(0.34,0.37,0.46),sk);"+
-"  vec3 lit=base*(amb+d*vec3(0.95,0.86,0.74))+base*rim*vec3(0.16,0.07,0.07);"+
+"  vec3 amb=mix(vec3(0.20,0.18,0.20),vec3(0.46,0.49,0.60),sk);"+
+"  vec3 lit=base*(amb+d*vec3(1.05,0.92,0.74))+base*rim*vec3(0.22,0.10,0.09);"+
 "  vCol=mix(lit,base,uEmis);"+
 "  vFog=clamp((length(wp.xyz-uCam)-uFogNear)/(uFogFar-uFogNear),0.0,1.0);"+
 "  gl_PointSize=uPoint;"+
@@ -367,9 +367,9 @@ function drawMesh(m,model,tint,emis){
 
 // ---------------- palette ----------------
 var C={
-  earth:[0.175,0.172,0.185], earth2:[0.225,0.215,0.225],
-  grass:[0.26,0.30,0.17], grass2:[0.20,0.245,0.14],
-  stone:[0.285,0.285,0.315], stoneD:[0.205,0.205,0.235], stoneL:[0.36,0.35,0.375],
+  earth:[0.225,0.215,0.20], earth2:[0.27,0.255,0.235],
+  grass:[0.28,0.32,0.175], grass2:[0.22,0.26,0.145],
+  stone:[0.36,0.345,0.34], stoneD:[0.27,0.26,0.27], stoneL:[0.45,0.43,0.41],
   red:[0.72,0.17,0.13], red2:[0.88,0.24,0.17],
   bone:[0.80,0.77,0.70], dark:[0.06,0.06,0.075],
   win:[1.9,1.15,0.42], win2:[1.5,0.75,0.3],
@@ -428,11 +428,13 @@ function insideBuilding(x,z,pad){
   return false;
 }
 
-function buildTower(o){
+var TINTS=[[0.40,0.34,0.27],[0.30,0.33,0.40],[0.44,0.42,0.36],[0.34,0.30,0.30],[0.27,0.30,0.33]];
+function buildTower(o,idx){
   var h=o.h,w=o.w,d=o.d,ry=o.ry||0;
-  var shade=(Math.random()<0.5)?C.stone:C.stoneL;
-  gWorld.box(o.x,h/2,o.z,w,h,d,shade,C.stoneL,ry);
-  gWorld.box(o.x,h+0.35,o.z,w+0.7,0.7,d+0.7,C.stoneL,C.stoneL,ry);
+  var shade=TINTS[(idx||0)%TINTS.length];
+  var shade2=[shade[0]*1.16,shade[1]*1.16,shade[2]*1.16];
+  gWorld.box(o.x,h/2,o.z,w,h,d,shade,shade2,ry);
+  gWorld.box(o.x,h+0.35,o.z,w+0.7,0.7,d+0.7,shade2,shade2,ry);
   gWorld.box(o.x,0.6,o.z,w+1.1,1.2,d+1.1,C.stoneD,C.stoneD,ry);
   var face=o.z>-6?-1:1;
   var rows=Math.max(1,Math.floor(h/9));
@@ -468,7 +470,7 @@ function buildCity(){
     var s=rnd(0.5,2.2);
     gWorld.box(x,s*0.35,z,s,rnd(0.4,1.2),s*0.8,Math.random()<0.5?C.stoneD:C.earth2);
   }
-  for(var b=0;b<BUILDINGS.length;b++)buildTower(BUILDINGS[b]);
+  for(var b=0;b<BUILDINGS.length;b++)buildTower(BUILDINGS[b],b);
   for(var k=0;k<BEAMS.length;k++){
     var bm=BEAMS[k];
     var ax=bm.a[0],ay=bm.a[1],az=bm.a[2],bx=bm.b[0],by=bm.b[1],bz=bm.b[2];
@@ -560,7 +562,7 @@ var state={mode:'title',t:0,dt:0,speed:0,time:0,scale:1,fps:60,slow:0};
 
 // ---------------- player rig ----------------
 var MA=m4(),MB=m4(),MC=m4(),MD=m4(),ME=m4(),MF=m4();
-var TORSO=[0.42,0.40,0.44],COAT=[0.34,0.33,0.37],PANT=[0.22,0.22,0.26],
+var TORSO=[0.52,0.49,0.45],COAT=[0.40,0.38,0.38],PANT=[0.24,0.24,0.28],
     SKIN=[0.62,0.47,0.38],SCARF=[0.86,0.19,0.14],BOOT=[0.12,0.12,0.15];
 
 function part(parent,lx,ly,lz,rx,ry,rz,sx,sy,sz,mesh,col,emis){
@@ -607,7 +609,7 @@ function drawPlayer(){
   part(chest,0,0.26,0,0,0,0,0.40,0.54,0.235,MBOX,TORSO);
   part(pelv,0,0.02,0,0,0,0,0.36,0.20,0.22,MBOX,PANT);
   part(chest,0,0.50,0.01,0,0,0,0.235,0.26,0.235,MSPH,SKIN);
-  part(chest,0,0.545,-0.02,0,0,0,0.255,0.22,0.255,MSPH,[0.52,0.50,0.55]);
+  part(chest,0,0.545,-0.02,0,0,0,0.255,0.22,0.255,MSPH,[0.70,0.66,0.57]);
   part(chest,0,0.40,0.01,0,0,0,0.26,0.10,0.26,MBOX,SCARF);
   var flap=clamp(sp/22,0,1);
   var sc=chain(chest,0,0.40,-0.10,-0.5-flap*1.1,0,Math.sin(state.time*7)*0.25*flap);
@@ -1011,7 +1013,7 @@ function camBlocked(x,y,z){
   if(y<0.55)return true;
   for(var i=0;i<world.colliders.length;i++){
     var c=world.colliders[i];
-    if(x>c.x-c.hx-0.28&&x<c.x+c.hx+0.28&&z>c.z-c.hz-0.28&&z<c.z+c.hz+0.28&&y>c.y-c.hy-0.28&&y<c.y+c.hy+0.28)return true;
+    if(x>c.x-c.hx-0.55&&x<c.x+c.hx+0.55&&z>c.z-c.hz-0.55&&z<c.z+c.hz+0.55&&y>c.y-c.hy-0.55&&y<c.y+c.hy+0.55)return true;
   }
   return false;
 }
@@ -1025,7 +1027,7 @@ function updateCamera(dt){
   }
   var wantDist=6.3+spN*3.9;
   cam.dist=damp(cam.dist,wantDist,6,dt);
-  var tx=P.x+P.vx*0.11, ty=chestY()+0.35+P.vy*0.03, tz=P.z+P.vz*0.11;
+  var tx=P.x+P.vx*0.17, ty=chestY()+0.62+P.vy*0.04, tz=P.z+P.vz*0.17;
   if(ty<P.y+1.0)ty=P.y+1.0;
   cam.tx=damp(cam.tx,tx,16,dt);
   cam.ty=damp(cam.ty,ty,10,dt);
@@ -1048,9 +1050,10 @@ function updateCamera(dt){
     if(camBlocked(ax+(bx-ax)*t,ay+(by-ay)*t,az+(bz-az)*t)){free=(s-1)/6;break;}
   }
   if(free<1){
-    cam.px=ax+(bx-ax)*Math.max(0.22,free);
-    cam.py=ay+(by-ay)*Math.max(0.22,free);
-    cam.pz=az+(bz-az)*Math.max(0.22,free);
+    var f2=Math.max(0.34,free);
+    cam.px=ax+(bx-ax)*f2;
+    cam.py=ay+(by-ay)*f2+(1-free)*1.9;
+    cam.pz=az+(bz-az)*f2;
   }
   cam.fov=damp(cam.fov,62+spN*11,5,dt);
   if(cam.shake>0){
@@ -1244,7 +1247,7 @@ function render(){
   m4mul(VP,PROJ,VIEW);
   gl.uniformMatrix4fv(U.uVP,false,VP);
   gl.uniform3f(U.uCam,cam.px,cam.py,cam.pz);
-  gl.uniform3f(U.uLight,0.36,0.88,0.30);
+  gl.uniform3f(U.uLight,0.34,0.90,0.26);
   gl.uniform3fv(U.uFogCol,FOG);
   gl.uniform1f(U.uFogNear,24);
   gl.uniform1f(U.uFogFar,150);
