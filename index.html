@@ -471,7 +471,7 @@ function groundGrid(b,size,cells,y,colA,colB){
 }
 function buildCity(){
   groundGrid(gWorld,420,26,0,C.earth2,C.earth);
-  groundGrid(gWorld,34,6,0.02,C.stone,C.stoneD);
+  groundGrid(gWorld,34,6,0.02,[0.255,0.242,0.232],[0.22,0.21,0.20]);
   for(var i=0;i<70;i++){
     var a=Math.random()*6.283, r=20+Math.random()*72;
     var x=Math.cos(a)*r, z=Math.sin(a)*r;
