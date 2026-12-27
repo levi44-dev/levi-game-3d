@@ -244,8 +244,8 @@ var VS=
 "  float rim=max(dot(n,normalize(vec3(-0.7,0.15,-0.7))),0.0);"+
 "  float sk=0.5+0.5*n.y;"+
 "  vec3 base=aCol*uTint;"+
-"  vec3 amb=mix(vec3(0.20,0.18,0.20),vec3(0.46,0.49,0.60),sk);"+
-"  vec3 lit=base*(amb+d*vec3(1.05,0.92,0.74))+base*rim*vec3(0.22,0.10,0.09);"+
+"  vec3 amb=mix(vec3(0.17,0.155,0.175),vec3(0.40,0.43,0.55),sk);"+
+"  vec3 lit=base*(amb+d*vec3(1.15,0.99,0.80))+base*rim*vec3(0.26,0.12,0.10);"+
 "  vCol=mix(lit,base,uEmis);"+
 "  vFog=clamp((length(wp.xyz-uCam)-uFogNear)/(uFogFar-uFogNear),0.0,1.0);"+
 "  gl_PointSize=uPoint;"+
@@ -572,7 +572,7 @@ var state={mode:'title',t:0,dt:0,speed:0,time:0,scale:1,fps:60,slow:0};
 
 // ---------------- player rig ----------------
 var MA=m4(),MB=m4(),MC=m4(),MD=m4(),ME=m4(),MF=m4();
-var TORSO=[0.52,0.49,0.45],COAT=[0.40,0.38,0.38],PANT=[0.24,0.24,0.28],
+var TORSO=[0.50,0.47,0.43],COAT=[0.46,0.44,0.44],PANT=[0.26,0.26,0.30],
     SKIN=[0.62,0.47,0.38],SCARF=[0.86,0.19,0.14],BOOT=[0.12,0.12,0.15];
 
 function part(parent,lx,ly,lz,rx,ry,rz,sx,sy,sz,mesh,col,emis){
@@ -619,7 +619,8 @@ function drawPlayer(){
   part(chest,0,0.26,0,0,0,0,0.40,0.54,0.235,MBOX,TORSO);
   part(pelv,0,0.02,0,0,0,0,0.36,0.20,0.22,MBOX,PANT);
   part(chest,0,0.50,0.01,0,0,0,0.235,0.26,0.235,MSPH,SKIN);
-  part(chest,0,0.545,-0.02,0,0,0,0.255,0.22,0.255,MSPH,[0.70,0.66,0.57]);
+  part(chest,0,0.545,-0.02,0,0,0,0.255,0.22,0.255,MSPH,[0.76,0.72,0.62]);
+  part(chest,0,0.30,-0.135,0.06,0,0,0.42,0.40,0.05,MBOX,[0.72,0.68,0.58]);
   part(chest,0,0.40,0.01,0,0,0,0.26,0.10,0.26,MBOX,SCARF);
   var flap=clamp(sp/22,0,1);
   var sc=chain(chest,0,0.40,-0.10,-0.5-flap*1.1,0,Math.sin(state.time*7)*0.25*flap);
@@ -654,7 +655,7 @@ function drawPlayer(){
 }
 
 // ---------------- ghul ----------------
-var GHIDE=[0.22,0.20,0.195],GHIDE2=[0.29,0.26,0.245],GFLESH=[0.38,0.26,0.23];
+var GHIDE=[0.30,0.27,0.26],GHIDE2=[0.38,0.34,0.32],GFLESH=[0.46,0.30,0.26];
 function drawGhul(){
   var t=G.anim;
   var walk=G.state==='walk'?1:0;
