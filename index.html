@@ -967,6 +967,7 @@ function updateGhul(dt){
   var dist=Math.hypot(dx,dz);
   G.t+=dt;
   G.hitCd=Math.max(0,G.hitCd-dt);
+  G.atkCd=Math.max(0,(G.atkCd||0)-dt);
   if(dist<52){
     var want=Math.atan2(dx,dz);
     var diff=((want-G.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
@@ -977,11 +978,11 @@ function updateGhul(dt){
       G.z+=Math.cos(G.yaw)*2.5*dt;
       G.anim+=dt*2.6;
     }else{
-      if(G.state!=='attack'){G.state='attack';G.t=0;}
+      if(G.state!=='attack'&&G.atkCd<=0){G.state='attack';G.t=0;}
     }
     if(G.state==='attack'){
       if(G.t>0.45&&G.t<0.62&&dist<8.5&&P.invuln<=0)hurtPlayer();
-      if(G.t>1.3){G.state='idle';G.t=0;}
+      if(G.t>1.3){G.state='idle';G.t=0;G.atkCd=2.0;}
     }
   }else{
     G.state='idle';G.anim+=dt*0.8;
@@ -1089,9 +1090,9 @@ function updatePlayerAnim(dt){
   }
   // swing into the ghul = damage
   if(state.mode==='play'&&G.hp>0&&G.hitCd<=0){
-    var d=len3(P.x-G.nape[0],chestY()-G.nape[1],P.z-G.nape[2]);
-    var dBody=len3(P.x-G.x,chestY()-3.4,P.z-G.z);
-    if((d<3.6&&sp>12)||(dBody<3.4&&sp>14)){G.hitCd=0.9;hitGhul();}
+    var hd=Math.hypot(P.x-G.x,P.z-G.z);
+    var up=chestY();
+    if(hd<4.6&&up<9&&up>0.5&&sp>11){G.hitCd=0.9;hitGhul();}
   }
 }
 
@@ -1126,9 +1127,8 @@ function jump(){
 }
 function attack(){
   if(state.mode!=='play'||G.hp<=0)return;
-  var d=len3(P.x-G.nape[0],chestY()-G.nape[1],P.z-G.nape[2]);
-  var dBody=len3(P.x-G.x,chestY()-3.4,P.z-G.z);
-  if(d<6||dBody<6){G.hitCd=0.5;hitGhul();}
+  var hd=Math.hypot(P.x-G.x,P.z-G.z);
+  if(hd<7.5&&P.y<8.5){G.hitCd=0.5;hitGhul();}
 }
 
 window.addEventListener('keydown',function(e){
@@ -1395,7 +1395,7 @@ window.addEventListener('orientationchange',function(){setTimeout(resize,250);})
 // ---------------- flow ----------------
 function startGame(){
   P.x=0;P.y=0;P.z=26;P.vx=0;P.vy=0;P.vz=0;P.yaw=Math.PI;P.hp=3;P.invuln=0;P.phase=0;
-  G.x=0;G.z=-17;G.hp=3;G.state='idle';G.dead=false;G.anim=0;G.t=0;G.yaw=0;G.flash=0;G.hitCd=0;
+  G.x=0;G.z=-17;G.hp=3;G.state='idle';G.dead=false;G.anim=0;G.t=0;G.yaw=0;G.flash=0;G.hitCd=0;G.atkCd=0;
   ROPES[0].on=false;ROPES[1].on=false;
   cam.yaw=Math.PI;cam.pitch=-0.17;cam.dist=7.6;
   cam.px=0;cam.py=3.6;cam.pz=33;cam.tx=0;cam.ty=1.6;cam.tz=26;
