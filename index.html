@@ -241,9 +241,10 @@ var VS=
 "  vec4 wp=uModel*vec4(p,1.0);"+
 "  vec3 n=normalize(uNrm*aNrm);"+
 "  float d=max(dot(n,uLight),0.0);"+
-"  float sky=0.42+0.34*max(n.y,0.0);"+
+"  float rim=max(dot(n,vec3(-0.6,0.25,-0.75)),0.0);"+
+"  float sky=0.45+0.35*max(n.y,0.0);"+
 "  vec3 base=aCol*uTint;"+
-"  vec3 lit=base*(0.26+0.78*d+0.30*sky);"+
+"  vec3 lit=base*(0.34+0.82*d+0.30*sky)+base*rim*vec3(0.18,0.10,0.10);"+
 "  vCol=mix(lit,base,uEmis);"+
 "  vFog=clamp((length(wp.xyz-uCam)-uFogNear)/(uFogFar-uFogNear),0.0,1.0);"+
 "  gl_PointSize=uPoint;"+
@@ -383,7 +384,7 @@ var BUILDINGS=[
   {x:46,z:-16,w:12,d:22,h:20,ry:-0.03},
   {x:-18,z:20,w:14,d:12,h:14,ry:-0.07},
   {x:18,z:22,w:12,d:14,h:16,ry:0.05},
-  {x:0,z:38,w:20,d:12,h:12,ry:0},
+  {x:-2,z:47,w:20,d:11,h:13,ry:0},
   {x:-44,z:24,w:14,d:14,h:24,ry:0.02},
   {x:44,z:26,w:14,d:14,h:22,ry:-0.04},
   {x:-62,z:-46,w:16,d:16,h:28,ry:0},
@@ -458,7 +459,7 @@ function buildTower(o){
 
 function buildCity(){
   gWorld.box(0,-1.2,0,420,2.4,420,C.earth,C.earth2);
-  gWorld.box(0,-0.9,-6,34,1.2,34,C.stoneD,C.stone);
+  gWorld.box(0,-0.62,-6,34,1.24,34,C.stoneD,C.stone);
   for(var i=0;i<70;i++){
     var a=Math.random()*6.283, r=12+Math.random()*80;
     var x=Math.cos(a)*r, z=Math.sin(a)*r;
@@ -547,13 +548,13 @@ var MSPH=unitMesh(function(b){b.sphere(0,0,0,1,12,9,[1,1,1]);});
 var MQUAD=unitMesh(function(b){b.quad([-0.5,-0.5,0],[0.5,-0.5,0],[0.5,0.5,0],[-0.5,0.5,0],[1,1,1]);});
 
 // ---------------- actors ----------------
-var P={x:0,y:0,z:34,vx:0,vy:0,vz:0,yaw:Math.PI,phase:0,grounded:true,hp:3,invuln:0,pose:'idle',handL:[0,1,0],handR:[0,1,0]};
+var P={x:0,y:0,z:26,vx:0,vy:0,vz:0,yaw:Math.PI,phase:0,grounded:true,hp:3,invuln:0,pose:'idle',handL:[0,1,0],handR:[0,1,0]};
 var ROPES=[
   {on:false,ax:0,ay:0,az:0,len:0,fire:0,hand:0},
   {on:false,ax:0,ay:0,az:0,len:0,fire:0,hand:1}
 ];
 var G={x:0,z:-26,y:0,yaw:0,hp:3,maxhp:3,state:'idle',t:0,anim:0,flash:0,dead:false,hitCd:0,nape:[0,3,0]};
-var cam={yaw:Math.PI,pitch:-0.12,dist:7.2,px:0,py:3,pz:40,tx:0,ty:1.4,tz:34,shake:0,fov:62};
+var cam={yaw:Math.PI,pitch:-0.12,dist:7.2,px:0,py:3.6,pz:33,tx:0,ty:1.4,tz:26,shake:0,fov:62};
 var state={mode:'title',t:0,dt:0,speed:0,time:0,scale:1,fps:60,slow:0};
 
 // ---------------- player rig ----------------
@@ -1234,10 +1235,10 @@ function render(){
   m4mul(VP,PROJ,VIEW);
   gl.uniformMatrix4fv(U.uVP,false,VP);
   gl.uniform3f(U.uCam,cam.px,cam.py,cam.pz);
-  gl.uniform3f(U.uLight,0.40,0.86,0.32);
+  gl.uniform3f(U.uLight,0.36,0.88,0.30);
   gl.uniform3fv(U.uFogCol,FOG);
-  gl.uniform1f(U.uFogNear,16);
-  gl.uniform1f(U.uFogFar,128);
+  gl.uniform1f(U.uFogNear,24);
+  gl.uniform1f(U.uFogFar,150);
   gl.uniform1f(U.uTime,state.time);
   gl.uniform1f(U.uPoint,0);
   gl.uniform1f(U.uAlpha,1);
@@ -1250,7 +1251,7 @@ function render(){
   drawMesh(mSky,MODEL,W1,1);
   m4trs(MODEL,cam.px,cam.py*0.2,cam.pz,0,0,0,1,1,1);
   drawMesh(mMoon,MODEL,W1,1);
-  gl.uniform1f(U.uFogNear,16);gl.uniform1f(U.uFogFar,128);
+  gl.uniform1f(U.uFogNear,24);gl.uniform1f(U.uFogFar,150);
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.depthMask(true);
 
   // world
@@ -1370,11 +1371,11 @@ window.addEventListener('orientationchange',function(){setTimeout(resize,250);})
 
 // ---------------- flow ----------------
 function startGame(){
-  P.x=0;P.y=0;P.z=34;P.vx=0;P.vy=0;P.vz=0;P.yaw=Math.PI;P.hp=3;P.invuln=0;P.phase=0;
+  P.x=0;P.y=0;P.z=26;P.vx=0;P.vy=0;P.vz=0;P.yaw=Math.PI;P.hp=3;P.invuln=0;P.phase=0;
   G.x=0;G.z=-26;G.hp=3;G.state='idle';G.dead=false;G.anim=0;G.t=0;G.yaw=0;G.flash=0;G.hitCd=0;
   ROPES[0].on=false;ROPES[1].on=false;
   cam.yaw=Math.PI;cam.pitch=-0.10;cam.dist=7.2;
-  cam.px=0;cam.py=4;cam.pz=42;cam.tx=0;cam.ty=1.6;cam.tz=34;
+  cam.px=0;cam.py=3.6;cam.pz=33;cam.tx=0;cam.ty=1.6;cam.tz=26;
   document.getElementById('s-start').classList.remove('on');
   document.getElementById('s-dead').classList.remove('on');
   document.getElementById('s-win').classList.remove('on');
