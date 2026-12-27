@@ -460,9 +460,18 @@ function buildTower(o,idx){
   }
 }
 
+function groundGrid(b,size,cells,y,colA,colB){
+  var step=size/cells,half=size/2;
+  for(var i=0;i<cells;i++)for(var j=0;j<cells;j++){
+    var x0=-half+i*step,z0=-half+j*step;
+    var t=0.82+Math.random()*0.36;
+    var c=[colA[0]*t,colA[1]*t,colA[2]*t];
+    b.quad([x0,y,z0],[x0,y,z0+step],[x0+step,y,z0+step],[x0+step,y,z0],c);
+  }
+}
 function buildCity(){
-  gWorld.box(0,-1.2,0,420,2.4,420,C.earth,C.earth2);
-  gWorld.box(0,-0.62,-6,34,1.24,34,C.stoneD,C.stone);
+  groundGrid(gWorld,420,26,0,C.earth2,C.earth);
+  groundGrid(gWorld,34,6,0.02,C.stone,C.stoneD);
   for(var i=0;i<70;i++){
     var a=Math.random()*6.283, r=12+Math.random()*80;
     var x=Math.cos(a)*r, z=Math.sin(a)*r;
@@ -1279,9 +1288,9 @@ function render(){
 
   // contact shadows
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-  gl.uniform1f(U.uAlpha,0.42);
+  gl.uniform1f(U.uAlpha,0.34);
   var ph=clamp(P.y/14,0,1);
-  m4trs(MB,P.x,0.06,P.z,-Math.PI/2,0,0,1.9-ph*0.7,1.9-ph*0.7,1);
+  m4trs(MB,P.x,0.06,P.z,-Math.PI/2,0,0,1.15-ph*0.4,1.15-ph*0.4,1);
   drawMesh(MQUAD,MB,[0.02,0.02,0.03],1);
   var gd=len3(P.x-G.x,0,P.z-G.z);
   gl.uniform1f(U.uAlpha,0.5);
